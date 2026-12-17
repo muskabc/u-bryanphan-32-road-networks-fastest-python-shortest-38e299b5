@@ -110,7 +110,12 @@ def main():
             adj = [[] for _ in range(n)]
             triples = iter(nums[i:end])
             for u, v, w in zip(triples, triples, triples):
-                adj[u].append((v << 20) | w)
+                # A road back to its own node can never shorten that
+                # node's distance (lengths are non-negative), so drop
+                # self-loops here instead of paying a heap push and a
+                # stale-entry check for each one during the search.
+                if u != v:
+                    adj[u].append((v << 20) | w)
 
         dist = [inf] * n
         for hub in hubs:
